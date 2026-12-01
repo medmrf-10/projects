@@ -108,13 +108,6 @@
   var memStore = {};
 
   var PROJECTS = {
-    bullying: {
-      id: "bullying",
-      title: "التنمّر من منظور علم النفس",
-      subtitle: "أدخل الرقم السري الخاص بهذا المشروع لاستعراض النسخ التفاعلية",
-      accent: "#38bdf8",
-      hash: "2f37f99add778e3be24b3e5a7c133cc221e08a39f83e3a59b43f12853ede1c4e"
-    },
     qabas: {
       id: "qabas",
       title: "موسوعة واستوديو شرح قبس النور المبين",
