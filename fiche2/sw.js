@@ -1,4 +1,4 @@
-const CACHE_NAME = "fiche2-clinique-pwa-v4";
+const CACHE_NAME = "fiche2-clinique-pwa-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
