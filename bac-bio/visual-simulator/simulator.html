@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>المحاكي البصري التفاعلي للآليات الخلوية والعصبية – بكالوريا علوم طبيعية</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #070d1d;
+  --panel: #0f1933;
+  --panel2: #152242;
+  --border: #243866;
+  --cyan: #00d2ff;
+  --mint: #4df0c4;
+  --gold: #f7b731;
+  --red: #ff5c77;
+  --text: #edf4ff;
+  --muted: #93a8ce;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "SF Arabic", "Geeza Pro", "Tahoma", "Arial", sans-serif;
+  background: radial-gradient(circle at top right, #11224a 0%, #070d1d 60%);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 20px;
+  line-height: 1.6;
+}
+.container { max-width: 1220px; margin: 0 auto; }
+header {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  background: linear-gradient(135deg, rgba(16,32,68,.95), rgba(11,55,74,.92));
+  border: 1px solid rgba(0,210,255,.32); border-radius: 18px; padding: 18px 24px;
+  box-shadow: 0 14px 36px rgba(0,0,0,.35); margin-bottom: 18px;
+}
+header h1 { font-size: 22px; font-weight: 800; color: #fff; }
+header p { font-size: 13.5px; color: var(--mint); margin-top: 2px; }
+.badge-pill {
+  background: rgba(77,240,196,.12); border: 1px solid var(--mint); color: var(--mint);
+  padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+}
+.header-actions {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(0,210,255,.14); border: 1px solid rgba(0,210,255,.55); color: #e8f8ff;
+  padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  text-decoration: none; transition: background .18s, transform .18s;
+}
+.back-link:hover { background: rgba(0,210,255,.26); transform: translateY(-1px); }
+.tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab-btn {
+  flex: 1; min-width: 240px; cursor: pointer; background: var(--panel); color: var(--muted);
+  border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; font-size: 14.5px;
+  font-weight: 700; font-family: inherit; transition: all .2s;
+}
+.tab-btn.active {
+  background: linear-gradient(135deg, #0d4a5e, #15315c); color: #fff;
+  border-color: var(--cyan); box-shadow: 0 0 18px rgba(0,210,255,.22);
+}
+.lab { display: none; }
+.lab.active { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+@media (max-width: 920px) { .lab.active { grid-template-columns: 1fr; } }
+.card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.25);
+}
+.card h2 { font-size: 16.5px; color: var(--mint); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.ctrl-btn {
+  cursor: pointer; background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 13px; font-size: 13px; font-weight: 700; font-family: inherit; transition: .18s;
+}
+.ctrl-btn:hover { border-color: var(--cyan); }
+.ctrl-btn.active { background: #0096c7; border-color: var(--cyan); color: #04101f; }
+.ctrl-btn.warn.active { background: var(--gold); border-color: #ffe08a; color: #1a1000; }
+.ctrl-btn.danger.active { background: var(--red); border-color: #ffa3b3; color: #fff; }
+.predict-box {
+  background: rgba(247,183,49,.09); border: 1px solid rgba(247,183,49,.45);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+}
+.predict-box h3 { font-size: 13.8px; color: var(--gold); margin-bottom: 6px; }
+.predict-box p { font-size: 13px; color: #f6e7c4; }
+.quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.quiz-btn {
+  cursor: pointer; background: rgba(15,25,51,.9); color: #fff; border: 1px solid rgba(247,183,49,.5);
+  border-radius: 8px; padding: 6px 11px; font-size: 12.5px; font-family: inherit;
+}
+.quiz-btn.ok { background: rgba(77,240,196,.2); border-color: var(--mint); color: var(--mint); }
+.quiz-btn.no { background: rgba(255,92,119,.2); border-color: var(--red); color: #ffb3bf; }
+.feedback { margin-top: 8px; font-size: 12.8px; font-weight: 700; min-height: 20px; }
+canvas { width: 100%; height: 245px; background: #060b18; border: 1px solid #1f335c; border-radius: 12px; display: block; direction: ltr; }
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.metric {
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 10px; text-align: center;
+}
+.metric .lbl { font-size: 11.5px; color: var(--muted); }
+.metric .val { font-size: 15px; font-weight: 800; color: var(--cyan); margin-top: 2px; direction: ltr; }
+.explain {
+  margin-top: 12px; background: rgba(0,210,255,.07); border-right: 4px solid var(--cyan);
+  border-radius: 8px; padding: 10px 12px; font-size: 13px; color: #dbe9ff;
+}
+.svg-stage {
+  background: #060b18; border: 1px solid #1f335c; border-radius: 12px; padding: 10px;
+  min-height: 245px; display: flex; align-items: center; justify-content: center;
+}
+.slider-row { display: flex; align-items: center; gap: 12px; margin: 10px 0 12px; }
+.slider-row input[type=range] { flex: 1; accent-color: var(--cyan); }
+.slider-val { min-width: 82px; text-align: center; background: var(--panel2); border: 1px solid var(--cyan); border-radius: 8px; padding: 3px 8px; font-weight: 800; color: var(--cyan); direction: ltr; }
+footer {
+  margin-top: 16px; text-align: center; font-size: 12px; color: var(--muted);
+  border-top: 1px solid var(--border); padding-top: 10px;
+}
+@media (max-width: 640px) {
+  body { padding: 12px; }
+  header { padding: 14px; border-radius: 14px; }
+  header h1 { font-size: 18px; }
+  .tab-btn { min-width: 100%; font-size: 13.5px; padding: 11px 12px; }
+  .card { padding: 14px; }
+  .metrics { grid-template-columns: 1fr; }
+  canvas { height: 210px; }
+  .ctrl-btn, .quiz-btn { min-height: 40px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>المحاكي البصري التفاعلي للآليات الخلوية والعصبية – بكالوريا علوم طبيعية</h1>
+      <p>تطبيق تفاعلي مستقل يطبّق دورة «توقّع أولاً ← شاهد وجرّب بصرياً ← فسّر واستنتج» وفق ثوابت المنهاج الجزائري</p>
+    </div>
+    <div class="header-actions">
+      <a class="back-link" href="./">↩ العودة إلى العمل الأول</a>
+      <span class="badge-pill">BioSim Coach · 3AS علوم تجريبية</span>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="openLab('lab1', this)">1. الكمون المفروض وقنوات Na⁺/K⁺ (TTX · TEA · DDT)</button>
+    <button class="tab-btn" onclick="openLab('lab2', this)">2. الإدماج العصبي المشبكي (PPSE / PPSI · عتبة -55 mV)</button>
+    <button class="tab-btn" onclick="openLab('lab3', this)">3. التثبيط الإنزيمي الحركي والبنيوي (Km · Vmax · I1/I2)</button>
+  </div>
+
+  <!-- ================= LAB 1: VOLTAGE CLAMP ================= -->
+  <section id="lab1" class="lab active">
+    <div class="card">
+      <h2>منحنيات التيار الأيوني عند فرض كمون <span dir="ltr">0 mV</span> (كمون الراحة <span dir="ltr">-75 mV</span>)</h2>
+      <div class="predict-box">
+        <h3>المرحلة 1 (توقّع قبل التجريب): ماذا يحدث عند إضافة مادة TTX؟</h3>
+        <div class="quiz-opts">
+          <button class="quiz-btn" onclick="checkQuiz(this, false, 'q1', 'انتبه! TTX مثبط نوعي لقنوات Na⁺ الفولطية، ولا ينشّط قنوات K⁺ بل يبقى تيار K⁺ مطابقاً للشاهد (+1.4 mA/cm²).')">ينشّط قنوات K⁺ ويرفع التيار الخارجي</button>
+          <button class="quiz-btn" onclick="checkQuiz(this, true, 'q1', 'أحسنت! ينعدم التيار الداخلي السريع لـ Na⁺ (0.0 mA/cm²) بينما يبقى التيار الخارجي البطيء لـ K⁺ طبيعياً (+1.4 mA/cm²).')">يلغي التيار الداخلي لـ Na⁺ ويبقي تيار K⁺ طبيعياً</button>
+        </div>
+        <div id="q1" class="feedback"></div>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn active" onclick="setClamp('control', this)">الوسط الشاهد (طبيعي)</button>
+        <button class="ctrl-btn danger" onclick="setClamp('ttx', this)">+ مادة TTX (تثبيط Na⁺)</button>
+        <button class="ctrl-btn warn" onclick="setClamp('tea', this)">+ مادة TEA (تثبيط K⁺)</button>
+        <button class="ctrl-btn danger" onclick="setClamp('ddt', this)">+ مبيد DDT (منع انغلاق Na⁺)</button>
+      </div>
+      <canvas id="clampCanvas" width="600" height="245"></canvas>
+      <div class="metrics">
+        <div class="metric"><div class="lbl">ذروة التيار الداخلي (Na⁺)</div><div id="mNa" class="val">-1.2 mA/cm²</div></div>
+        <div class="metric"><div class="lbl">ذروة التيار الخارجي (K⁺)</div><div id="mK" class="val">+1.4 mA/cm²</div></div>
+        <div class="metric"><div class="lbl">حالة الغشاء بعد 1.5 ms</div><div id="mState" class="val" style="direction:rtl;font-size:13px;">عودة الاستقطاب</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>المحاكاة الغشائية الحية للقنوات الفولطية</h2>
+      <div class="svg-stage" id="clampSvgWrap"></div>
+      <div id="clampExplain" class="explain"></div>
+    </div>
+  </section>
+
+  <!-- ================= LAB 2: SYNAPTIC INTEGRATION ================= -->
+  <section id="lab2" class="lab">
+    <div class="card">
+      <h2>محاكي الإدماج المشبكي في الجسم الخلوي (<span dir="ltr">O1</span>) والمحور (<span dir="ltr">O2</span>)</h2>
+      <div class="predict-box">
+        <h3>المرحلة 1 (توقّع): عند محصلة <span dir="ltr">+12 mV</span> (التجربة 4)، هل يتولّد كمون عمل في <span dir="ltr">O2</span>؟</h3>
+        <div class="quiz-opts">
+          <button class="quiz-btn" onclick="checkQuiz(this, false, 'q2', 'تصور شائع خاطئ! رغم أن المحصلة موجبة (+12 mV)، فإن الكمون يصل إلى -58 mV فقط وهو دون عتبة -55 mV فلا تنفتح قنوات Na⁺ الفولطية في SI.')">نعم لأن المحصلة موجبة (+12 mV)</button>
+          <button class="quiz-btn" onclick="checkQuiz(this, true, 'q2', 'صحيح! لأن -70 + 12 = -58 mV أقل من عتبة زوال الاستقطاب (-55 mV)، فيبقى O2 في كمون راحة (-70 mV).')">لا لأن -58 mV دون عتبة -55 mV</button>
+        </div>
+        <div id="q2" class="feedback"></div>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn active" onclick="setSyn(1, this)">1. تنبيه معزول F1 (+10 mV)</button>
+        <button class="ctrl-btn" onclick="setSyn(2, this)">2. تنبيهان متقاربان F1 (+18 mV)</button>
+        <button class="ctrl-btn warn" onclick="setSyn(3, this)">3. تنبيه F2 / حقن GABA (-6 mV)</button>
+        <button class="ctrl-btn danger" onclick="setSyn(4, this)">4. تنبيهان F1 + تنبيه F2 (+12 mV)</button>
+      </div>
+      <canvas id="synCanvas" width="600" height="245"></canvas>
+      <div class="metrics">
+        <div class="metric"><div class="lbl">الكمون في O1</div><div id="sO1" class="val">-60 mV</div></div>
+        <div class="metric"><div class="lbl">مقارنة بالعتبة (-55 mV)</div><div id="sThr" class="val" style="direction:rtl;font-size:13px;">دون العتبة</div></div>
+        <div class="metric"><div class="lbl">التسجيل في المحور O2</div><div id="sO2" class="val" style="direction:rtl;font-size:13px;">كمون راحة</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>التدفق الأيوني في المشبكين <span dir="ltr">F1-N</span> و<span dir="ltr">F2-N</span> والقطعة الابتدائية <span dir="ltr">SI</span></h2>
+      <div class="svg-stage" id="synSvgWrap"></div>
+      <div id="synExplain" class="explain"></div>
+    </div>
+  </section>
+
+  <!-- ================= LAB 3: ENZYME KINETICS ================= -->
+  <section id="lab3" class="lab">
+    <div class="card">
+      <h2>حركية ميكايليس-مانتن والتمييز بين التثبيط التنافسي (<span dir="ltr">I1</span>) وغير التنافسي (<span dir="ltr">I2</span>)</h2>
+      <div class="predict-box">
+        <h3>المرحلة 1 (توقّع): ما الذي يثبت رياضياً أن <span dir="ltr">I2</span> مثبط غير تنافسي؟</h3>
+        <div class="quiz-opts">
+          <button class="quiz-btn" onclick="checkQuiz(this, true, 'q3', 'ممتاز! تنخفض Vmax للنصف (60 µmol/min) بينما يبقى Km ثابتاً عند 2.0 mM (لا ينافس الركيزة على موقع التثبيت).')">انخفاض Vmax للنصف مع ثبات Km = 2.0 mM</button>
+          <button class="quiz-btn" onclick="checkQuiz(this, false, 'q3', 'انتبه! ارتفاع Km مع ثبات Vmax هو سمة التثبيط التنافسي (I1)، أما I2 فيخفض Vmax للنصف ويبقي Km ثابتاً.')">ارتفاع Km مع ثبات Vmax</button>
+        </div>
+        <div id="q3" class="feedback"></div>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn active" onclick="setEnz('control', this)">الوسط (1) الشاهد</button>
+        <button class="ctrl-btn warn" onclick="setEnz('i1', this)">الوسط (2) + I1 (تنافسي)</button>
+        <button class="ctrl-btn danger" onclick="setEnz('i2', this)">الوسط (3) + I2 (غير تنافسي)</button>
+      </div>
+      <div class="slider-row">
+        <label style="font-size:13px;font-weight:700;">تركيز الركيزة <span dir="ltr">[S] (mM)</span>:</label>
+        <input id="sSlider" type="range" min="0" max="32" step="0.5" value="2" oninput="updateEnz()">
+        <span id="sVal" class="slider-val">2.0 mM</span>
+      </div>
+      <canvas id="enzCanvas" width="600" height="230"></canvas>
+      <div class="metrics">
+        <div class="metric"><div class="lbl">السرعة الابتدائية Vi</div><div id="eVi" class="val">60.0 µmol/min</div></div>
+        <div class="metric"><div class="lbl">السرعة القصوى Vmax</div><div id="eVmax" class="val">120.0 µmol/min</div></div>
+        <div class="metric"><div class="lbl">ثابت ميكايليس Km</div><div id="eKm" class="val">2.0 mM</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>النموذج البنيوي للإنزيم <span dir="ltr">E</span> وموقع ارتباط المثبط</h2>
+      <div class="svg-stage" id="enzSvgWrap"></div>
+      <div id="enzExplain" class="explain"></div>
+    </div>
+  </section>
+
+  <footer>مشروع المحاكي البصري للآليات الخلوية والعصبية – بكالوريا علوم طبيعية | يعمل دون إنترنت للعرض التطبيقي الحي</footer>
+</div>
+
+<script>
+function openLab(id, btn) {
+  document.querySelectorAll('.lab').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  drawClamp(); drawSyn(); updateEnz();
+}
+function checkQuiz(btn, ok, targetId, msg) {
+  const parent = btn.parentElement;
+  parent.querySelectorAll('.quiz-btn').forEach(b => b.classList.remove('ok', 'no'));
+  btn.classList.add(ok ? 'ok' : 'no');
+  const el = document.getElementById(targetId);
+  el.textContent = msg;
+  el.style.color = ok ? '#4df0c4' : '#ff8ca1';
+}
+
+/* ============ LAB 1: VOLTAGE CLAMP ============ */
+let clampMode = 'control';
+function setClamp(mode, btn) {
+  clampMode = mode;
+  btn.parentElement.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawClamp();
+}
+function drawClamp() {
+  const c = document.getElementById('clampCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height, midY = H * 0.52;
+  ctx.clearRect(0, 0, W, H);
+  // Grid
+  ctx.strokeStyle = '#192a4d'; ctx.lineWidth = 1;
+  for (let x = 55; x < W - 20; x += 52) { ctx.beginPath(); ctx.moveTo(x, 18); ctx.lineTo(x, H - 28); ctx.stroke(); }
+  ctx.strokeStyle = '#476599'; ctx.beginPath(); ctx.moveTo(55, midY); ctx.lineTo(W - 18, midY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(55, 18); ctx.lineTo(55, H - 28); ctx.stroke();
+  ctx.direction = 'ltr'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#93a8ce'; ctx.font = '11px Arial';
+  ctx.fillText('+1.5', 14, 34); ctx.fillText('0.0', 22, midY + 4); ctx.fillText('-1.5', 14, H - 34);
+  ctx.fillText('0 ms', 52, H - 10); ctx.fillText('1.5 ms', 200, H - 10); ctx.fillText('5.0 ms', W - 56, H - 10);
+
+  // Draw Na+ inward (downward) & K+ outward (upward) & net current
+  const mapX = t => 55 + (t / 5.0) * (W - 80);
+  const mapY = i => midY - (i / 1.7) * (H * 0.42);
+  ctx.lineWidth = 3;
+  // Inward Na
+  ctx.strokeStyle = '#00d2ff';
+  ctx.beginPath();
+  for (let t = 0; t <= 5.0; t += 0.05) {
+    let iNa = 0;
+    if (clampMode !== 'ttx' && t >= 0.2) {
+      if (clampMode === 'ddt') {
+        iNa = -1.2 * (1 - Math.exp(-(t - 0.2) / 0.16));
+      } else if (t <= 1.5) {
+        const u = (t - 0.2) / 1.3;
+        iNa = -1.2 * Math.sin(Math.PI * Math.pow(u, 0.72));
+      }
+    }
+    const x = mapX(t), y = mapY(iNa);
+    t === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Outward K
+  ctx.strokeStyle = '#f7b731';
+  ctx.beginPath();
+  for (let t = 0; t <= 5.0; t += 0.05) {
+    let iK = 0;
+    if (clampMode !== 'tea' && t >= 0.8) {
+      iK = 1.4 * (1 - Math.exp(-(t - 0.8) / 0.65));
+    }
+    const x = mapX(t), y = mapY(iK);
+    t === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Legend (clean pill top-right)
+  ctx.fillStyle = 'rgba(10,18,38,0.88)'; ctx.fillRect(W - 220, 8, 206, 44);
+  ctx.fillStyle = '#00d2ff'; ctx.fillRect(W - 210, 18, 14, 4);
+  ctx.fillStyle = '#dbe9ff'; ctx.font = '11.5px Arial'; ctx.fillText('Na+ Inward (داخل)', W - 188, 24);
+  ctx.fillStyle = '#f7b731'; ctx.fillRect(W - 210, 36, 14, 4);
+  ctx.fillStyle = '#dbe9ff'; ctx.fillText('K+ Outward (خارج)', W - 188, 42);
+
+  const info = {
+    control: ['-1.2 mA/cm²', '+1.4 mA/cm²', 'عودة استقطاب طبيعية', true, true, false,
+      'في الوسط الشاهد عند فرض 0 mV: ينفتح أولاً نوع القنوات الفولطية لـ Na⁺ (تيار داخلي سريع 0.2–1.5 ms) ثم ينغلق، وتتفتح قنوات K⁺ الفولطية (تيار خارجي بطيء 0.8–5.0 ms).'],
+    ttx: ['0.0 mA/cm²', '+1.4 mA/cm²', 'غياب زوال الاستقطاب', false, true, false,
+      'يثبّط TTX قنوات Na⁺ الفولطية نوعياً فينعدم التيار الداخلي تماماً، بينما يبقى التيار الخارجي لـ K⁺ مطابقاً للشاهد (+1.4 mA/cm²)، مما يثبت استقلالية القنوات.'],
+    tea: ['-1.2 mA/cm²', '0.0 mA/cm²', 'تأخر عودة الاستقطاب', true, false, false,
+      'يثبّط TEA قنوات K⁺ الفولطية نوعياً فينعدم التيار الخارجي (0.0 mA/cm²)، بينما يستمر التيار الداخلي لـ Na⁺ طبيعياً (-1.2 mA/cm²).'],
+    ddt: ['-1.2 mA/cm² مستمر', '+1.4 mA/cm²', 'زوال استقطاب متواصل', true, true, true,
+      'يتثبت مبيد DDT على قنوات Na⁺ الفولطية ويمنع انغلاقها بعد 1.5 ms، فيستمر التدفق الداخلي لـ Na⁺ ويبقى الغشاء في زوال استقطاب متواصل يعيق عودة الاستقطاب.']
+  }[clampMode];
+  document.getElementById('mNa').textContent = info[0];
+  document.getElementById('mK').textContent = info[1];
+  document.getElementById('mState').textContent = info[2];
+  document.getElementById('clampExplain').textContent = info[6];
+
+  const naOpen = info[3], kOpen = info[4], ddtLock = info[5];
+  document.getElementById('clampSvgWrap').innerHTML = `
+    <svg viewBox="0 0 520 225" width="100%" height="225">
+      <rect x="0" y="92" width="520" height="44" rx="8" fill="#17284a" stroke="#2d4c85" stroke-width="2"/>
+      <text x="260" y="24" fill="#93a8ce" font-size="13" text-anchor="middle">الوسط الخارجي (Na⁺ مرتفع)</text>
+      <text x="260" y="212" fill="#93a8ce" font-size="13" text-anchor="middle">الهيولى الداخلية (K⁺ مرتفع)</text>
+      <!-- Na Channel -->
+      ${naOpen ? `<path d="M152 38 L152 178" stroke="#00d2ff" stroke-width="4" stroke-dasharray="6,4"/><polygon points="145,174 159,174 152,188" fill="#00d2ff"/>` : ''}
+      <rect x="108" y="84" width="88" height="60" rx="12" fill="${naOpen ? '#093c57' : '#3a1625'}" stroke="${naOpen ? '#00d2ff' : '#ff5c77'}" stroke-width="2.5"/>
+      <text x="152" y="119" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">قناة Na⁺</text>
+      ${naOpen ? `<text x="152" y="203" fill="#00d2ff" font-size="12" font-weight="bold" text-anchor="middle">${ddtLock ? 'DDT يمنع الانغلاق!' : 'دخول Na⁺'}</text>`
+               : `<line x1="120" y1="90" x2="184" y2="138" stroke="#ff5c77" stroke-width="4"/><text x="152" y="176" fill="#ff5c77" font-size="12" font-weight="bold" text-anchor="middle">مغلقة بـ TTX</text>`}
+      <!-- K Channel -->
+      ${kOpen ? `<path d="M368 184 L368 48" stroke="#f7b731" stroke-width="4" stroke-dasharray="6,4"/><polygon points="361,52 375,52 368,38" fill="#f7b731"/>` : ''}
+      <rect x="324" y="84" width="88" height="60" rx="12" fill="${kOpen ? '#4a350a' : '#3a1625'}" stroke="${kOpen ? '#f7b731' : '#ff5c77'}" stroke-width="2.5"/>
+      <text x="368" y="119" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">قناة K⁺</text>
+      ${kOpen ? `<text x="368" y="32" fill="#f7b731" font-size="12" font-weight="bold" text-anchor="middle">خروج K⁺</text>`
+              : `<line x1="336" y1="90" x2="400" y2="138" stroke="#ff5c77" stroke-width="4"/><text x="368" y="176" fill="#ff5c77" font-size="12" font-weight="bold" text-anchor="middle">مغلقة بـ TEA</text>`}
+    </svg>`;
+}
+
+/* ============ LAB 2: SYNAPTIC INTEGRATION ============ */
+let synMode = 1;
+function setSyn(m, btn) {
+  synMode = m;
+  btn.parentElement.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  drawSyn();
+}
+function drawSyn() {
+  const c = document.getElementById('synCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.direction = 'ltr'; ctx.textAlign = 'left';
+  const mapY = mv => H - 30 - ((mv - (-90)) / 135) * (H - 50);
+  // Threshold line -55 mV
+  ctx.setLineDash([6, 4]); ctx.strokeStyle = '#ff5c77'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(55, mapY(-55)); ctx.lineTo(W - 18, mapY(-55)); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#ff8ca1'; ctx.font = '11px Arial'; ctx.fillText('العتبة -55 mV', W - 102, mapY(-55) - 5);
+  // Rest line -70 mV
+  ctx.strokeStyle = '#3b5485'; ctx.beginPath(); ctx.moveTo(55, mapY(-70)); ctx.lineTo(W - 18, mapY(-70)); ctx.stroke();
+  ctx.fillStyle = '#93a8ce'; ctx.fillText('-70 mV', 8, mapY(-70) + 4); ctx.fillText('+30 mV', 8, mapY(30) + 4);
+
+  const cfgs = {
+    1: { d: 10, o1: '-60 mV (+10 mV)', thr: 'دون العتبة', o2: 'كمون راحة (-70 mV)', ap: false, na: true, cl: false,
+         ex: 'تنبيه معزول في F1 يحرّر ACh فيدخل Na⁺ مولّداً PPSE (+10 mV ← -60 mV)، وهو دون العتبة (-55 mV) فلا ينشأ كمون عمل في O2.' },
+    2: { d: 18, o1: '-52 mV (+18 mV)', thr: 'يفوق العتبة ✓', o2: 'كمون عمل (+30 mV)', ap: true, na: true, cl: false,
+         ex: 'تنبيهان متقاربان في F1 يُحدثان تجميعاً زمنياً (دخول مضاعف لـ Na⁺) فتصل المحصلة إلى -52 mV > -55 mV، فتنفتح قنوات Na⁺ الفولطية في SI ويتولّد كمون عمل (+100 mV).' },
+    3: { d: -6, o1: '-76 mV (-6 mV)', thr: 'فرط استقطاب', o2: 'كمون راحة (-70 mV)', ap: false, na: false, cl: true,
+         ex: 'تنبيه F2 (أو حقن GABA) يفتح قنوات Cl⁻ المبوبة كيميائياً فتدخل شوارد Cl⁻ السالبة مسبّبة فرط استقطاب PPSI (-6 mV ← -76 mV) يُبعد الغشاء عن العتبة.' },
+    4: { d: 12, o1: '-58 mV (+12 mV)', thr: 'دون العتبة رغم +12', o2: 'كمون راحة (-70 mV)', ap: false, na: true, cl: true,
+         ex: 'إدماج زمني وفضائي لـ (+18 mV) من دخول Na⁺ و(-6 mV) من دخول Cl⁻ يعطي محصلة +12 mV (-58 mV)، وهي أقل من العتبة (-55 mV) فيختفي كمون العمل من O2.' },
+  }[synMode];
+
+  // O1 curve (cyan)
+  ctx.strokeStyle = '#00d2ff'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let x = 55; x <= W - 20; x += 4) {
+    const t = (x - 55) / (W - 75);
+    const bump = Math.exp(-Math.pow((t - 0.35) / 0.12, 2)) * cfgs.d;
+    const y = mapY(-70 + bump);
+    x === 55 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // O2 curve (mint)
+  ctx.strokeStyle = '#4df0c4'; ctx.lineWidth = 3; ctx.beginPath();
+  for (let x = 55; x <= W - 20; x += 3) {
+    const t = (x - 55) / (W - 75);
+    let mv = -70;
+    if (cfgs.ap) {
+      if (t > 0.45 && t < 0.62) mv = -70 + 100 * Math.sin(Math.PI * (t - 0.45) / 0.17);
+      else if (t >= 0.62 && t < 0.72) mv = -70 - 8 * Math.sin(Math.PI * (t - 0.62) / 0.10);
+    }
+    const y = mapY(mv);
+    x === 55 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = '#00d2ff'; ctx.fillText('O1 (الجسم الخلوي)', 70, 22);
+  ctx.fillStyle = '#4df0c4'; ctx.fillText('O2 (المحور بعد SI)', 210, 22);
+
+  document.getElementById('sO1').textContent = cfgs.o1;
+  document.getElementById('sThr').textContent = cfgs.thr;
+  document.getElementById('sO2').textContent = cfgs.o2;
+  document.getElementById('synExplain').textContent = cfgs.ex;
+
+  document.getElementById('synSvgWrap').innerHTML = `
+    <svg viewBox="0 0 520 225" width="100%" height="225">
+      <rect x="20" y="25" width="145" height="65" rx="12" fill="${cfgs.na ? '#0b3d54' : '#121d38'}" stroke="${cfgs.na ? '#00d2ff' : '#314675'}" stroke-width="2"/>
+      <text x="92" y="54" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">F1 (مشبك منبّه)</text>
+      <text x="92" y="75" fill="#00d2ff" font-size="11.5" text-anchor="middle">${cfgs.na ? 'ACh ← دخول Na⁺' : 'غير منبّه'}</text>
+
+      <rect x="20" y="130" width="145" height="65" rx="12" fill="${cfgs.cl ? '#4d3309' : '#121d38'}" stroke="${cfgs.cl ? '#f7b731' : '#314675'}" stroke-width="2"/>
+      <text x="92" y="159" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">F2 (مشبك مثبّط)</text>
+      <text x="92" y="180" fill="#f7b731" font-size="11.5" text-anchor="middle">${cfgs.cl ? 'GABA ← دخول Cl⁻' : 'غير منبّه'}</text>
+
+      <circle cx="285" cy="112" r="56" fill="#13254a" stroke="#4df0c4" stroke-width="2.5"/>
+      <text x="285" y="106" fill="#fff" font-size="13" font-weight="bold" text-anchor="middle">العصبون N (O1)</text>
+      <text x="285" y="128" fill="#4df0c4" font-size="12.5" font-weight="bold" text-anchor="middle">${cfgs.o1.split(' ')[0]}</text>
+
+      <rect x="355" y="88" width="145" height="48" rx="10" fill="${cfgs.ap ? '#0d4f3f' : '#2a1d36'}" stroke="${cfgs.ap ? '#4df0c4' : '#ff5c77'}" stroke-width="2.5"/>
+      <text x="428" y="108" fill="#fff" font-size="12.5" font-weight="bold" text-anchor="middle">القطعة SI ← O2</text>
+      <text x="428" y="126" fill="${cfgs.ap ? '#4df0c4' : '#ff8ca1'}" font-size="11.5" font-weight="bold" text-anchor="middle">${cfgs.ap ? 'تولّد كمون عمل ✓' : 'لا كمون عمل ✗'}</text>
+    </svg>`;
+}
+
+/* ============ LAB 3: ENZYME KINETICS ============ */
+let enzMode = 'control';
+function setEnz(m, btn) {
+  enzMode = m;
+  btn.parentElement.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateEnz();
+}
+function updateEnz() {
+  const S = parseFloat(document.getElementById('sSlider').value);
+  document.getElementById('sVal').textContent = S.toFixed(1) + ' mM';
+  const params = {
+    control: { vmax: 120, km: 2.0, col: '#00d2ff', ex: 'في الوسط الشاهد: Vmax = 120.0 µmol/min وKm = 2.0 mM. ترتبط الركيزة S بالموقع الفعال للإنزيم E مشكّلة المعقّد ES.' },
+    i1: { vmax: 120, km: 4.0, col: '#f7b731', ex: 'المثبط التنافسي I1 يشبه S بنيوياً وينافسها على الموقع الفعال: يتضاعف Km الظاهري (4.0 mM) بينما تبقى Vmax ثابتة (120.0) لأن رفع [S] يزيح I1.' },
+    i2: { vmax: 60, km: 2.0, col: '#ff5c77', ex: 'المثبط غير التنافسي I2 يرتبط بموقع جانبي بعيد عن الموقع الفعال مشوّهاً موقع التحفيز: تنخفض Vmax إلى النصف (60.0) ويبقى Km ثابتاً (2.0 mM) مهما زاد [S].' }
+  }[enzMode];
+  const Vi = (params.vmax * S) / (params.km + S);
+  document.getElementById('eVi').textContent = Vi.toFixed(1) + ' µmol/min';
+  document.getElementById('eVmax').textContent = params.vmax.toFixed(1) + ' µmol/min';
+  document.getElementById('eKm').textContent = params.km.toFixed(1) + ' mM';
+  document.getElementById('enzExplain').textContent = params.ex;
+
+  const c = document.getElementById('enzCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.direction = 'ltr'; ctx.textAlign = 'left';
+  const mx = s => 52 + (s / 32.0) * (W - 72);
+  const my = v => H - 28 - (v / 135.0) * (H - 46);
+  ctx.strokeStyle = '#3b5485'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(52, 16); ctx.lineTo(52, H - 28); ctx.lineTo(W - 16, H - 28); ctx.stroke();
+  ctx.fillStyle = '#93a8ce'; ctx.font = '11px Arial';
+  ctx.fillText('120', 18, my(120) + 4); ctx.fillText('60', 24, my(60) + 4); ctx.fillText('32 mM', W - 52, H - 10);
+
+  // Reference control curve (faint)
+  ctx.strokeStyle = 'rgba(0,210,255,0.32)'; ctx.lineWidth = 2; ctx.beginPath();
+  for (let s = 0; s <= 32; s += 0.5) {
+    const v = (120 * s) / (2 + s);
+    s === 0 ? ctx.moveTo(mx(s), my(v)) : ctx.lineTo(mx(s), my(v));
+  }
+  ctx.stroke();
+
+  // Active curve
+  ctx.strokeStyle = params.col; ctx.lineWidth = 3; ctx.beginPath();
+  for (let s = 0; s <= 32; s += 0.5) {
+    const v = (params.vmax * s) / (params.km + s);
+    s === 0 ? ctx.moveTo(mx(s), my(v)) : ctx.lineTo(mx(s), my(v));
+  }
+  ctx.stroke();
+
+  // Current [S] marker
+  ctx.fillStyle = '#4df0c4'; ctx.beginPath(); ctx.arc(mx(S), my(Vi), 6, 0, Math.PI * 2); ctx.fill();
+
+  document.getElementById('enzSvgWrap').innerHTML = `
+    <svg viewBox="0 0 520 225" width="100%" height="225">
+      <path d="M120 60 Q260 25 385 65 L385 165 Q260 205 120 165 L120 135 L185 135 L185 90 L120 90 Z" fill="#132a52" stroke="#00d2ff" stroke-width="2.5"/>
+      <text x="275" y="116" fill="#fff" font-size="16" font-weight="bold" text-anchor="middle">الإنزيم E</text>
+      <text x="155" y="116" fill="#72efdd" font-size="11.5" text-anchor="middle">الموقع الفعال</text>
+      ${enzMode === 'control' ? `<rect x="52" y="92" width="60" height="40" rx="8" fill="#4df0c4"/><text x="82" y="116" fill="#06141a" font-size="13" font-weight="bold" text-anchor="middle">ركيزة S</text>` : ''}
+      ${enzMode === 'i1' ? `<rect x="118" y="92" width="64" height="40" rx="8" fill="#f7b731"/><text x="150" y="116" fill="#1a1000" font-size="12" font-weight="bold" text-anchor="middle">مثبط I1</text><text x="80" y="65" fill="#93a8ce" font-size="12" text-anchor="middle">منافسة على الموقع الفعال</text>` : ''}
+      ${enzMode === 'i2' ? `<rect x="58" y="92" width="56" height="40" rx="8" fill="#4df0c4"/><text x="86" y="116" fill="#06141a" font-size="12" font-weight="bold" text-anchor="middle">ركيزة S</text><circle cx="290" cy="182" r="24" fill="#ff5c77"/><text x="290" y="187" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle">I2 جانبي</text><text x="290" y="34" fill="#ff8ca1" font-size="12" text-anchor="middle">تشوّه موقع التحفيز دون منع تثبيت S</text>` : ''}
+    </svg>`;
+}
+
+drawClamp(); drawSyn(); updateEnz();
+</script>
+</body>
+</html>

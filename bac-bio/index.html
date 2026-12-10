@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="مدخل العملين التطبيقيين للمساعد الذكي التعليمي لبكالوريا علوم الطبيعة والحياة مع العرض التقديمي المباشر وكافة الملفات.">
+<title>المساعد الذكي التعليمي – بكالوريا علوم الطبيعة والحياة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #070d1d;
+  --card: rgba(15, 25, 51, 0.9);
+  --border: rgba(148, 179, 232, 0.2);
+  --cyan: #00d2ff;
+  --mint: #4df0c4;
+  --emerald: #10b981;
+  --text: #eef4ff;
+  --muted: #9eb2d4;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  min-height: 100dvh;
+  background-color: var(--bg);
+  overflow-x: clip;
+}
+
+body {
+  font-family: "Cairo", "SF Arabic", "Geeza Pro", "Tahoma", sans-serif;
+  background:
+    radial-gradient(ellipse 80% 50% at 80% 0%, rgba(0, 210, 255, 0.14), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 15% 100%, rgba(16, 185, 129, 0.12), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 16px;
+  line-height: 1.65;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--mint);
+  background: rgba(77, 240, 196, 0.1);
+  border: 1px solid rgba(77, 240, 196, 0.35);
+  border-radius: 999px;
+  padding: 5px 14px;
+  margin-bottom: 12px;
+}
+
+h1 {
+  font-size: clamp(23px, 4vw, 34px);
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+header p {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 52ch;
+  margin: 0 auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 26px 24px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.48);
+}
+
+.card.c1 { border-color: rgba(0, 210, 255, 0.36); }
+.card.c1:hover { border-color: var(--cyan); }
+
+.card.c2 { border-color: rgba(16, 185, 129, 0.36); }
+.card.c2:hover { border-color: var(--emerald); }
+
+.num-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.c1 .num-badge {
+  background: rgba(0, 210, 255, 0.14);
+  color: var(--cyan);
+  border: 1px solid rgba(0, 210, 255, 0.38);
+}
+
+.c2 .num-badge {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+.card h2 {
+  font-size: clamp(20px, 2.4vw, 24px);
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+
+.card p {
+  font-size: 14.5px;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.chip {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #cddbf3;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 11px 18px;
+  border-radius: 13px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.16s ease, filter 0.16s ease, background 0.16s ease;
+}
+
+.btn:active { transform: scale(0.98); }
+
+.c1 .btn-primary {
+  background: linear-gradient(135deg, #00d2ff, #4df0c4);
+  color: #031220;
+  box-shadow: 0 8px 24px rgba(0, 210, 255, 0.25);
+}
+
+.c2 .btn-primary {
+  background: linear-gradient(135deg, #10b981, #34d399);
+  color: #031a12;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);
+}
+
+.btn-primary:hover { filter: brightness(1.06); }
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+
+footer {
+  text-align: center;
+  margin-top: 28px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  body { justify-content: flex-start; padding: 22px 14px 36px; }
+  header { margin-bottom: 22px; }
+  .grid { grid-template-columns: 1fr; gap: 16px; }
+  .card { padding: 20px 18px; border-radius: 18px; gap: 18px; }
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <span class="eyebrow">بكالوريا علوم الطبيعة والحياة · السنة الثالثة ثانوي</span>
+    <h1>مدخل العملين التطبيقيين للمساعد الذكي</h1>
+    <p>اختر العمل المطلوب لبدء العرض التقديمي المباشر أو تحميل البحث وملف <bdi>PowerPoint</bdi>.</p>
+  </header>
+
+  <section class="grid" aria-label="اختيار العمل التطبيقي">
+    <article class="card c1">
+      <div>
+        <span class="num-badge">العمل الأول</span>
+        <h2>المحاكي البصري للآليات الخلوية والعصبية</h2>
+        <p>مساعد ذكي بصري وتفاعلي يشرح الكمون المفروض والإدماج العصبي والتثبيط الإنزيمي عبر دورة التوقّع والمحاكاة الحية.</p>
+        <div class="chips">
+          <span class="chip">عرض ويب مباشر (10 شرائح)</span>
+          <span class="chip">PowerPoint + PDF</span>
+          <span class="chip">بحث صفحتين</span>
+          <span class="chip">محاكي تفاعلي حي</span>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="visual-simulator/slides.html">▶ بدء العرض التقديمي المباشر</a>
+        <a class="btn btn-secondary" href="visual-simulator/">📂 فتح صفحة العمل والملفات</a>
+      </div>
+    </article>
+
+    <article class="card c2">
+      <div>
+        <span class="num-badge">العمل الثاني</span>
+        <h2>موجّه الاستدلال العلمي للبكالوريا</h2>
+        <p>مساعد ذكي منهجي يدرّب التلميذ خطوة بخطوة على استغلال الوثائق العلمية وبناء التفسير والاستنتاج دون تقديم حل جاهز.</p>
+        <div class="chips">
+          <span class="chip">عرض ويب مباشر (10 شرائح)</span>
+          <span class="chip">PowerPoint + PDF</span>
+          <span class="chip">بحث صفحتين</span>
+          <span class="chip">بطاقة المناقشة</span>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="reasoning-coach/slides.html">▶ بدء العرض التقديمي المباشر</a>
+        <a class="btn btn-secondary" href="reasoning-coach/">📂 فتح صفحة العمل والملفات</a>
+      </div>
+    </article>
+  </section>
+
+  <footer>علوم الطبيعة والحياة · السنة الثالثة ثانوي علوم تجريبية</footer>
+</main>
+</body>
+</html>
