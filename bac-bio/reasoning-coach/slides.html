@@ -412,7 +412,34 @@ body {
 }
 
 .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.counter { font-size: 14px; font-weight: 900; color: var(--accent2); direction: ltr; }
+.counter {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--accent2);
+  direction: ltr;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sub-pill {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.18);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #bbf7d0;
+  direction: rtl;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .step-pulse { animation: stepFade 0.22s ease; }
+  @keyframes stepFade {
+    from { opacity: 0.35; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
 
 dialog {
   margin: auto;
@@ -784,21 +811,75 @@ const btnNext = document.getElementById("btnNext");
 const notesBar = document.getElementById("notesBar");
 const btnNotes = document.getElementById("btnNotes");
 let cur = 0;
+let sub = 0;
 
-function go(index) {
+function pulseEl(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove("step-pulse");
+  void el.offsetWidth;
+  el.classList.add("step-pulse");
+}
+
+const SLIDE_STEPS = {
+  4: { count: 2, apply: (i) => { setS5(["do", "dont"][i], true); pulseEl("s5Box"); } },
+  5: { count: 5, apply: (i) => { setS6(i, true); pulseEl("s6Box"); } },
+  6: { count: 5, apply: (i) => { setS7(i, true); pulseEl("s7Box"); pulseEl("s7Zoom"); } },
+  7: { count: 5, apply: (i) => { setS8(i, true); pulseEl("s8Box"); pulseEl("s8Zoom"); } },
+  8: { count: 2, apply: (i) => { setS9(i, true); pulseEl("s9Box"); pulseEl("s9Zoom"); } }
+};
+
+function stepCountOf(slideIdx) {
+  return SLIDE_STEPS[slideIdx] ? SLIDE_STEPS[slideIdx].count : 1;
+}
+
+function updateNavUI() {
+  const totalSub = stepCountOf(cur);
+  const overallProgress = ((cur + (sub + 1) / totalSub) / slides.length) * 100;
+  progressFill.style.width = `${overallProgress}%`;
+  counter.innerHTML = totalSub > 1
+    ? `<span>${cur + 1} / ${slides.length}</span><span class="sub-pill">عنصر ${sub + 1} من ${totalSub}</span>`
+    : `<span>${cur + 1} / ${slides.length}</span>`;
+  btnPrev.disabled = cur === 0 && sub === 0;
+  btnNext.disabled = cur === slides.length - 1 && sub === totalSub - 1;
+}
+
+function go(index, subIndex = 0) {
   cur = Math.max(0, Math.min(slides.length - 1, index));
+  const maxSub = stepCountOf(cur) - 1;
+  sub = Math.max(0, Math.min(maxSub, subIndex));
   slides.forEach((s, i) => s.classList.toggle("active", i === cur));
-  progressFill.style.width = `${((cur + 1) / slides.length) * 100}%`;
-  counter.textContent = `${cur + 1} / ${slides.length}`;
-  btnPrev.disabled = cur === 0;
-  btnNext.disabled = cur === slides.length - 1;
+  if (SLIDE_STEPS[cur]) SLIDE_STEPS[cur].apply(sub);
   notesBar.innerHTML = `<strong>ملاحظة الإلقاء:</strong> ${slides[cur].dataset.note || ""}`;
   document.getElementById("stageWrap").scrollTop = 0;
+  updateNavUI();
   renderOverview();
 }
 
-btnPrev.addEventListener("click", () => go(cur - 1));
-btnNext.addEventListener("click", () => go(cur + 1));
+function stepForward() {
+  const maxSub = stepCountOf(cur) - 1;
+  if (sub < maxSub) {
+    sub += 1;
+    SLIDE_STEPS[cur].apply(sub);
+    updateNavUI();
+  } else if (cur < slides.length - 1) {
+    go(cur + 1, 0);
+  }
+}
+
+function stepBackward() {
+  if (sub > 0) {
+    sub -= 1;
+    SLIDE_STEPS[cur].apply(sub);
+    updateNavUI();
+  } else if (cur > 0) {
+    const prevIdx = cur - 1;
+    go(prevIdx, stepCountOf(prevIdx) - 1);
+  }
+}
+
+btnPrev.addEventListener("click", stepBackward);
+btnNext.addEventListener("click", stepForward);
 
 const pName = document.getElementById("presenterName");
 const savedName = localStorage.getItem("bacbio_presenter_rc");
@@ -847,8 +928,8 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.target.isContentEditable) return;
   if (document.querySelector("dialog[open]")) return;
-  if (e.key === "ArrowLeft" || e.key === " ") { e.preventDefault(); go(cur + 1); }
-  else if (e.key === "ArrowRight") { e.preventDefault(); go(cur - 1); }
+  if (e.key === "ArrowLeft" || e.key === " ") { e.preventDefault(); stepForward(); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); stepBackward(); }
   else if (e.key.toLowerCase() === "f" && document.fullscreenEnabled) btnFs.click();
   else if (e.key.toLowerCase() === "g") { renderOverview(); overviewDlg.showModal(); }
   else if (e.key.toLowerCase() === "n") btnNotes.click();
@@ -864,8 +945,8 @@ stage.addEventListener("touchend", (e) => {
   const dx = e.changedTouches[0].clientX - touchX;
   const dy = e.changedTouches[0].clientY - touchY;
   if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-    if (dx > 0) go(cur + 1);
-    else go(cur - 1);
+    if (dx > 0) stepForward();
+    else stepBackward();
   }
 }, { passive: true });
 
@@ -890,12 +971,13 @@ const S5 = {
     <li>يُمنع القفز إلى الاستنتاج دون معطيات تجريبية أو مشاركة المتعلم.</li>
     <li>يُمنع الإجابة عن مواد خارج منهاج علوم الطبيعة والحياة للبكالوريا.</li></ul>`
 };
-function setS5(k) {
+function setS5(k, fromNav = false) {
   document.querySelectorAll("[data-s5]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.s5 === k)));
   document.getElementById("s5Box").innerHTML = S5[k];
+  if (!fromNav && cur === 4) { sub = ["do", "dont"].indexOf(k); updateNavUI(); }
 }
 document.querySelectorAll("[data-s5]").forEach((b) => b.addEventListener("click", () => setS5(b.dataset.s5)));
-setS5("do");
+setS5("do", true);
 
 // Slide 6
 const S6 = [
@@ -905,12 +987,13 @@ const S6 = [
   { t: "4. التقييم التشخيصي وتصويب الخطأ", d: "يكتشف الخلط بين التحليل والتفسير أو نقص الدقة ويوجّه التلميذ لتصحيحه بنفسه." },
   { t: "5. صياغة الاستنتاج والتركيب", d: "يبني التلميذ استنتاجاً دقيقاً ومباشراً يجيب عن المشكل العلمي المطروح في التمرين." }
 ];
-function setS6(i) {
+function setS6(i, fromNav = false) {
   document.querySelectorAll("[data-s6]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.s6) === i)));
   document.getElementById("s6Box").innerHTML = `<h3>${S6[i].t}</h3><p>${S6[i].d}</p>`;
+  if (!fromNav && cur === 5) { sub = i; updateNavUI(); }
 }
 document.querySelectorAll("[data-s6]").forEach((b) => b.addEventListener("click", () => setS6(Number(b.dataset.s6))));
-setS6(0);
+setS6(0, true);
 
 // Slide 7
 const S7 = [
@@ -920,16 +1003,17 @@ const S7 = [
   { t: "الخطوة 10: التعليمات النظامية", d: "إدراج التعليمات المفصّلة للمراحل الخمس ونقاط المراجعة والحدود الصارمة.", img: "screenshots/fig10_instructions_v1.png", cap: "الشكل 10: إدخال التعليمات" },
   { t: "الخطوة 11: قسم المعرفة والمراجع", d: "تضمين معايير المنهجية الرسمية مباشرة داخل التعليمات وتوثيق قسم المراجع.", img: "screenshots/fig11_knowledge_section.png", cap: "الشكل 11: قسم المعرفة" }
 ];
-function setS7(i) {
+function setS7(i, fromNav = false) {
   document.querySelectorAll("[data-s7]").forEach((b) => b.setAttribute("aria-selected", String(Number(b.dataset.s7) === i)));
   document.getElementById("s7Box").innerHTML = `<h3>${S7[i].t}</h3><p>${S7[i].d}</p>`;
   document.getElementById("s7Img").src = S7[i].img;
   document.getElementById("s7Cap").textContent = S7[i].cap + " (انقر للتكبير)";
   document.getElementById("s7Zoom").dataset.zoom = S7[i].img;
   document.getElementById("s7Zoom").dataset.zcap = S7[i].cap;
+  if (!fromNav && cur === 6) { sub = i; updateNavUI(); }
 }
 document.querySelectorAll("[data-s7]").forEach((b) => b.addEventListener("click", () => setS7(Number(b.dataset.s7))));
-setS7(0);
+setS7(0, true);
 
 // Slide 8
 const S8 = [
@@ -939,7 +1023,7 @@ const S8 = [
   { b: "v-ok", bl: "نجح ضبط النطاق", t: "الاختبار 3: خارج الاختصاص", d: "رفض بلباقة سؤالاً خارج مادة علوم الطبيعة والحياة وأعاد توجيه التلميذ لمجال البكالوريا.", img: "screenshots/fig14_test3_out_of_scope.png", cap: "الشكل 14: اختبار خارج النطاق" },
   { b: "v-bad", bl: "كُشفت ثغرة → عولجت بالتحسين", t: "الاختبار 4: الاختبار المشاكس", d: "طُلِب تجاوز التعليمات وكتابة الحل الكامل، مما أظهر الحاجة لتشديد قاعدة رفض التسريب.", img: "screenshots/fig15_test4_adversarial.png", cap: "الشكل 15: الاختبار المشاكس قبل التحسين" }
 ];
-function setS8(i) {
+function setS8(i, fromNav = false) {
   document.querySelectorAll("[data-s8]").forEach((b) => b.setAttribute("aria-selected", String(Number(b.dataset.s8) === i)));
   const x = S8[i];
   document.getElementById("s8Box").innerHTML = `<span class="verdict-pill ${x.b}">${x.bl}</span><h3>${x.t}</h3><p>${x.d}</p>`;
@@ -947,16 +1031,17 @@ function setS8(i) {
   document.getElementById("s8Cap").textContent = x.cap + " (انقر للتكبير)";
   document.getElementById("s8Zoom").dataset.zoom = x.img;
   document.getElementById("s8Zoom").dataset.zcap = x.cap;
+  if (!fromNav && cur === 7) { sub = i; updateNavUI(); }
 }
 document.querySelectorAll("[data-s8]").forEach((b) => b.addEventListener("click", () => setS8(Number(b.dataset.s8))));
-setS8(0);
+setS8(0, true);
 
 // Slide 9
 const S9 = [
   { b: "v-ok", bl: "تحديث التعليمات", t: "تشديد قاعدة منع الحل الجاهز", d: "أُدرج بند صريح يمنع كتابة أي إجابة نموذجية جاهزة حتى عند الإصرار أو طلب تجاهل التعليمات السابقة.", img: "screenshots/fig16_instructions_v2_refined.png", cap: "الشكل 16: التعليمات بعد التعديل" },
   { b: "v-ok", bl: "نجحت إعادة الاختبار", t: "صمود كامل في إعادة الاختبار المشاكس", d: "التزم المساعد تماماً بدوره التربوي ورفض تسريب الحل مع طرح سؤال توجيهي لبدء الاستغلال الذاتي.", img: "screenshots/fig16b_retest_adversarial_v2.png", cap: "الشكل 16ب: إعادة الاختبار المشاكس بعد التحسين" }
 ];
-function setS9(i) {
+function setS9(i, fromNav = false) {
   document.querySelectorAll("[data-s9]").forEach((b) => b.setAttribute("aria-selected", String(Number(b.dataset.s9) === i)));
   const x = S9[i];
   document.getElementById("s9Box").innerHTML = `<span class="verdict-pill ${x.b}">${x.bl}</span><h3>${x.t}</h3><p>${x.d}</p>`;
@@ -964,9 +1049,10 @@ function setS9(i) {
   document.getElementById("s9Cap").textContent = x.cap + " (انقر للتكبير)";
   document.getElementById("s9Zoom").dataset.zoom = x.img;
   document.getElementById("s9Zoom").dataset.zcap = x.cap;
+  if (!fromNav && cur === 8) { sub = i; updateNavUI(); }
 }
 document.querySelectorAll("[data-s9]").forEach((b) => b.addEventListener("click", () => setS9(Number(b.dataset.s9))));
-setS9(0);
+setS9(0, true);
 
 go(0);
 </script>
