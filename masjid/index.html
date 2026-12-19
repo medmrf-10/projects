@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="الصفحة والموقع التأسيسي لمشروع المسجد — منصة جاهزة لنشر الصفحات والمواد والخدمات." />
+  <title>مشروع المسجد | بوابة المشاريع</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @layer base, theme, components;
+
+    @layer theme {
+      :root {
+        /* Raw light & dark color tokens */
+        --bg-light: #f6f4ee;
+        --bg-dark: #071312;
+        --surface-light: #ffffff;
+        --surface-dark: #0e201d;
+        --surface-subtle-light: #edf2ee;
+        --surface-subtle-dark: #142b27;
+        --border-light: rgba(15, 76, 58, 0.14);
+        --border-dark: rgba(167, 243, 208, 0.14);
+        --text-light: #10241e;
+        --text-dark: #eef7f3;
+        --muted-light: #476359;
+        --muted-dark: #9cb9ae;
+        --accent-light: #0f6b50;
+        --accent-dark: #34d399;
+        --accent-on-light: #ffffff;
+        --accent-on-dark: #042118;
+        --gold-light: #9a6b16;
+        --gold-dark: #e6be6c;
+        --glow-1-light: rgba(15, 107, 80, 0.10);
+        --glow-1-dark: rgba(52, 211, 153, 0.13);
+        --glow-2-light: rgba(154, 107, 22, 0.09);
+        --glow-2-dark: rgba(230, 190, 108, 0.10);
+        --shadow-light: 0 18px 42px rgba(16, 36, 30, 0.08);
+        --shadow-dark: 0 22px 48px rgba(0, 0, 0, 0.42);
+        --scroll-track-light: #ebe7dc;
+        --scroll-track-dark: #0b1917;
+        --scroll-thumb-light: #6b877d;
+        --scroll-thumb-dark: #386357;
+
+        /* Semantic defaults (light fallback) */
+        --bg: var(--bg-light);
+        --surface: var(--surface-light);
+        --surface-subtle: var(--surface-subtle-light);
+        --border: var(--border-light);
+        --text: var(--text-light);
+        --muted: var(--muted-light);
+        --accent: var(--accent-light);
+        --accent-on: var(--accent-on-light);
+        --gold: var(--gold-light);
+        --glow-1: var(--glow-1-light);
+        --glow-2: var(--glow-2-light);
+        --shadow: var(--shadow-light);
+        --scroll-track: var(--scroll-track-light);
+        --scroll-thumb: var(--scroll-thumb-light);
+
+        /* Typography & layout tokens */
+        --font-body: "IBM Plex Sans Arabic", "SF Arabic", "Geeza Pro", system-ui, sans-serif;
+        --font-display: "Amiri", Georgia, serif;
+        --radius-card: 22px;
+        --radius-pill: 999px;
+        --space-container: clamp(1rem, 3.5vw, 2.5rem);
+
+        @media (prefers-color-scheme: dark) {
+          --bg: var(--bg-dark);
+          --surface: var(--surface-dark);
+          --surface-subtle: var(--surface-subtle-dark);
+          --border: var(--border-dark);
+          --text: var(--text-dark);
+          --muted: var(--muted-dark);
+          --accent: var(--accent-dark);
+          --accent-on: var(--accent-on-dark);
+          --gold: var(--gold-dark);
+          --glow-1: var(--glow-1-dark);
+          --glow-2: var(--glow-2-dark);
+          --shadow: var(--shadow-dark);
+          --scroll-track: var(--scroll-track-dark);
+          --scroll-thumb: var(--scroll-thumb-dark);
+        }
+
+        @supports (color: light-dark(white, black)) {
+          --bg: light-dark(var(--bg-light), var(--bg-dark));
+          --surface: light-dark(var(--surface-light), var(--surface-dark));
+          --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+          --border: light-dark(var(--border-light), var(--border-dark));
+          --text: light-dark(var(--text-light), var(--text-dark));
+          --muted: light-dark(var(--muted-light), var(--muted-dark));
+          --accent: light-dark(var(--accent-light), var(--accent-dark));
+          --accent-on: light-dark(var(--accent-on-light), var(--accent-on-dark));
+          --gold: light-dark(var(--gold-light), var(--gold-dark));
+          --glow-1: light-dark(var(--glow-1-light), var(--glow-1-dark));
+          --glow-2: light-dark(var(--glow-2-light), var(--glow-2-dark));
+          --scroll-track: light-dark(var(--scroll-track-light), var(--scroll-track-dark));
+          --scroll-thumb: light-dark(var(--scroll-thumb-light), var(--scroll-thumb-dark));
+        }
+
+        color-scheme: light dark;
+        accent-color: var(--accent);
+        scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+      }
+    }
+
+    @layer base {
+      html {
+        box-sizing: border-box;
+        min-block-size: 100dvh;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: var(--font-body);
+        line-height: 1.7;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body,
+      header,
+      main,
+      footer,
+      section,
+      article,
+      nav,
+      div,
+      a,
+      ul,
+      ol,
+      li {
+        box-sizing: inherit;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background:
+          radial-gradient(ellipse 75% 45% at 82% 0%, var(--glow-1), transparent 62%),
+          radial-gradient(ellipse 65% 42% at 15% 100%, var(--glow-2), transparent 62%),
+          var(--bg);
+        overflow-x: clip;
+      }
+
+      h1, h2, h3, p, ul, ol {
+        margin-block: 0;
+      }
+
+      :where(a:any-link, button):focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+    }
+
+    @layer components {
+      .shell {
+        inline-size: min(100% - 2 * var(--space-container), 64rem);
+        margin-inline: auto;
+      }
+
+      .site-header {
+        padding-block: 1.25rem;
+        border-block-end: 1px solid var(--border);
+      }
+
+      .header-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .brand-emblem {
+        display: grid;
+        place-items: center;
+        inline-size: 2.5rem;
+        block-size: 2.5rem;
+        border-radius: 14px;
+        background-color: var(--surface-subtle);
+        border: 1px solid var(--border);
+        color: var(--accent);
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding-block: 0.4rem;
+        padding-inline: 0.9rem;
+        border-radius: var(--radius-pill);
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--gold);
+        font-size: 0.85rem;
+        font-weight: 600;
+      }
+
+      .status-dot {
+        inline-size: 0.5rem;
+        block-size: 0.5rem;
+        border-radius: 50%;
+        background-color: currentColor;
+      }
+
+      .site-main {
+        flex: 1;
+        padding-block: clamp(2.5rem, 6vw, 4.5rem);
+        display: flex;
+        flex-direction: column;
+        gap: clamp(2rem, 5vw, 3.25rem);
+      }
+
+      .hero {
+        position: relative;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-card);
+        padding: clamp(1.75rem, 4.5vw, 3.25rem);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .hero-ornament {
+        position: absolute;
+        inset-block-start: -2rem;
+        inset-inline-end: -2rem;
+        inline-size: clamp(10rem, 22vw, 15rem);
+        block-size: clamp(10rem, 22vw, 15rem);
+        color: var(--accent);
+        opacity: 0.09;
+        pointer-events: none;
+      }
+
+      .hero-eyebrow {
+        display: inline-block;
+        color: var(--accent);
+        font-size: 0.9rem;
+        font-weight: 700;
+        margin-block-end: 0.65rem;
+      }
+
+      .hero h1 {
+        font-family: var(--font-display);
+        font-size: clamp(2.1rem, 5vw, 3.25rem);
+        line-height: 1.25;
+        font-weight: 700;
+        margin-block-end: 0.9rem;
+      }
+
+      .hero-lead {
+        max-inline-size: 58ch;
+        color: var(--muted);
+        font-size: clamp(1rem, 1.8vw, 1.12rem);
+        margin-block-end: 1.75rem;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+      }
+
+      .action-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-block-size: 46px;
+        padding-block: 0.65rem;
+        padding-inline: 1.35rem;
+        border-radius: 13px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-decoration: none;
+        transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+      }
+
+      .action-link.primary {
+        background-color: var(--accent);
+        color: var(--accent-on);
+        border: 1px solid transparent;
+      }
+
+      .action-link.secondary {
+        background-color: var(--surface-subtle);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+
+      .action-link:hover {
+        transform: translateY(-2px);
+      }
+
+      .section-heading {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        margin-block-end: 1.25rem;
+      }
+
+      .section-heading h2 {
+        font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+        font-weight: 700;
+      }
+
+      .section-heading p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .pillars-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17.5rem), 1fr));
+        gap: 1.25rem;
+        list-style: none;
+        padding: 0;
+      }
+
+      .pillar-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+        transition: transform 0.2s ease, border-color 0.2s ease;
+      }
+
+      .pillar-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--accent);
+      }
+
+      .pillar-index {
+        display: inline-grid;
+        place-items: center;
+        inline-size: 2.1rem;
+        block-size: 2.1rem;
+        border-radius: 10px;
+        background-color: var(--surface-subtle);
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+
+      .pillar-card h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+      }
+
+      .pillar-card p {
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
+      .site-footer {
+        padding-block: 1.5rem;
+        border-block-start: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .action-link,
+        .pillar-card {
+          transition: none;
+        }
+        .action-link:hover,
+        .pillar-card:hover {
+          transform: none;
+        }
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3c-2.5 2.4-4 4.5-4 7v11h8V10c0-2.5-1.5-4.6-4-7Z" />
+            <path d="M4 21h16" />
+            <path d="M4 13h4" />
+            <path d="M16 13h4" />
+            <path d="M6 13v8" />
+            <path d="M18 13v8" />
+          </svg>
+        </span>
+        <span>مشروع المسجد</span>
+      </a>
+      <span class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>الصفحة التأسيسية جاهزة للتطوير</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="shell site-main">
+    <section class="hero">
+      <svg class="hero-ornament" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <polygon points="100,10 126,74 190,100 126,126 100,190 74,126 10,100 74,74" />
+        <polygon points="100,26 152,48 174,100 152,152 100,174 48,152 26,100 48,48" />
+        <circle cx="100" cy="100" r="36" />
+      </svg>
+
+      <span class="hero-eyebrow">بوابة المشاريع التفاعلية</span>
+      <h1>مشروع المسجد</h1>
+      <p class="hero-lead">
+        مساحة الويب المخصّصة لمشروع المسجد، مهيّأة لاستقبال الصفحات والمحتوى والخدمات الرقمية وتطويرها تدريجياً ضمن موقع متكامل متجاوب مع الهاتف والحاسوب.
+      </p>
+      <div class="hero-actions">
+        <a class="action-link primary" href="#sections">استعراض محاور الموقع</a>
+        <a class="action-link secondary" href="../">العودة إلى بوابة المشاريع</a>
+      </div>
+    </section>
+
+    <section id="sections">
+      <div class="section-heading">
+        <h2>البنية التأسيسية للصفحات القادمة</h2>
+        <p>هيكل جاهز يمكن البناء عليه مباشرةً وإضافة الصفحات والأقسام الفعلية فور تحديدها.</p>
+      </div>
+
+      <ol class="pillars-grid" role="list">
+        <li class="pillar-card">
+          <span class="pillar-index">1</span>
+          <h3>التعريف والرسالة</h3>
+          <p>صفحة تعريفية تعرض هوية المسجد ورؤيته وبيانات التواصل والموقع الجغرافي بصورة واضحة وسريعة التصفح.</p>
+        </li>
+        <li class="pillar-card">
+          <span class="pillar-index">2</span>
+          <h3>الدروس والأنشطة والبرامج</h3>
+          <p>قسم مهيّأ لعرض جداول الدروس والخطب والأنشطة العلمية والموسمية مع إمكانية الإضافة والتحديث المستمر.</p>
+        </li>
+        <li class="pillar-card">
+          <span class="pillar-index">3</span>
+          <h3>المواد والمصادر الرقمية</h3>
+          <p>مكتبة منظّمة للملخصات والملفات والصفحات التفاعلية الخاصة بالمشروع، متاحة للقراءة والمشاركة المباشرة.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>مشروع المسجد — صفحة الويب المنشورة ضمن بوابة المشاريع</span>
+      <span>مهيّأ للتوسّع والتحديث المستمر</span>
+    </div>
+  </footer>
+</body>
+</html>
